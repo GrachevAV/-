@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<script>
+const TEACHER_PASSWORD = "t5t4"; // 🔑 ПАРОЛЬ УЧИТЕЛЯ — СТРОКА 6: меняйте только текст в кавычках
+
+/* ✏️ ЗАДАНИЯ. Новое задание = скопируйте блок { ... } и вставьте перед строкой  ];  ниже.
+   Пункты items: {t:"text",text:"..."} — строка ученику; {t:"answer",id,label,ph} — поле ответа; {t:"rules"} — правила сохранения;
+   {t:"savenote"} — напоминание с полем, куда ученик сам вписывает команду; {t:"table"} — образец названий столбцов;
+   {t:"variant"} — текст по варианту 1–10; {t:"margins"} — поля страницы по варианту 1–10. hint — только учителю. */
+const TASKS = [
+  { title:"Запуск программы",
+    hint:"Ученик нажимает Super или «Меню приложений» → категория «Офис» → LibreOffice Writer. Правильный ответ: LibreOffice Writer.",
+    items:[
+      {t:"text", text:"Найти и запустить программу для работы с текстом в ОС Linux."},
+      {t:"answer", id:"programName", label:"Запишите название программы:", ph:"Введите название программы"}
+    ]},
+  { title:"Новый документ и вкладка ФАЙЛ",
+    hint:"Новый документ: Файл → Создать → Текстовый документ (Ctrl+N). Раскладка обычно Alt+Shift / Ctrl+Shift / Super+Space (Параметры → Клавиатура). Клавиши Файл: Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S, Ctrl+P, Ctrl+W, Ctrl+Q. Обязательно проверьте папку и имя сохранённого файла.",
+    items:[
+      {t:"text", text:"Открыть новый документ."},
+      {t:"text", text:"Найти и записать, как поменять раскладку клавиатуры на вашем ПК."},
+      {t:"text", text:"Создать список горячих клавиш по всей вкладке ФАЙЛ. Назвать документ «ГОРЯЧИЕ КЛАВИШИ»."},
+      {t:"text", text:"Оформление записей в формате: Ctrl+V - Вставить."},
+      {t:"rules"},
+      {t:"text", text:"Сохранить файл по правилам (см. выше)."}
+    ]},
+  { title:"Главное меню",
+    hint:"Ученик наводит курсор на пункты меню (Файл, Правка, Вид, Вставка, Формат, Стили, Таблица, Сервис, Окно, Справка) и выписывает сочетания, указанные справа от команд. Повторяющиеся сочетания заново не выписываются.",
+    items:[
+      {t:"text", text:"Выписать все горячие клавиши из панелей управления главного меню (то, что видно по умолчанию). Наводить на пункты меню и выписывать сочетания, если их ещё нет в списке."}
+    ]},
+  { title:"Вкладка ВСТАВКА",
+    hint:"У большинства пунктов ВСТАВКА нет сочетаний по умолчанию — короткий список допустим. Проверьте каждый пункт. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Исследовать вкладку ВСТАВКА и выписать все горячие клавиши (если есть)."},
+      {t:"savenote"}
+    ]},
+  { title:"Таблица горячих клавиш",
+    hint:"Таблица → Вставить таблицу (Ctrl+F12): 4 столбца, 8 строк. Названия столбцов строго как в образце. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Создать таблицу: 4 столбца и 8 строк (при необходимости увеличить)."},
+      {t:"text", text:"Назвать столбцы: «Название», «клавиша № 2», «название Операции/Действия», «Примечание»."},
+      {t:"table"},
+      {t:"text", text:"Заполнить таблицу всеми найденными сочетаниями горячих клавиш."},
+      {t:"savenote"}
+    ]},
+  { title:"Таблица с фоновым изображением",
+    hint:"ПКМ по таблице → Свойства таблицы → вкладка «Фон» → тип «Графический» → Обзор → выбрать файл на ПК → ОК. Таблица должна быть заполнена текстом — она понадобится в следующем задании. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Создать пустую таблицу."},
+      {t:"text", text:"Найти картинку на ПК (повторение: поиск информации на ПК)."},
+      {t:"text", text:"Вставить найденное фото на фон таблицы."},
+      {t:"text", text:"Заполнить таблицу текстом."},
+      {t:"savenote"}
+    ]},
+  { title:"Видимый текст на фоне картинки",
+    hint:"Работают со своей таблицей из предыдущего задания. Способы сделать текст читаемым: полупрозрачная подложка под текстом; затемнение/осветление изображения (панель «Изображение» → Яркость, Контраст, Прозрачность); тень и обводка символов (Формат → Символ → Эффекты); контрастный цвет шрифта; увеличение кегля и полужирное начертание. Требуется не менее двух способов. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Работать со своей таблицей, созданной и заполненной в предыдущем задании."},
+      {t:"text", text:"Сделать текст в таблице ВИДНЫМ (читаемым) на фоне картинки."},
+      {t:"text", text:"Применить не менее двух разных способов и показать их учителю."},
+      {t:"savenote"}
+    ]},
+  { title:"Альбомный лист: таблица с картинками",
+    hint:"Новый лист: Вставка → Разрыв страницы (Ctrl+Enter). Ориентация: Формат → Стиль страницы → вкладка «Страница» → Альбомная. Таблица: Ctrl+F12. Картинка в ячейку: курсор в ячейку → Вставка → Изображение. Ученики сами подбирают любые картинки на ПК. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Создать новый лист и сменить ориентирование на АЛЬБОМНОЕ."},
+      {t:"text", text:"Создать новую таблицу."},
+      {t:"text", text:"Найти на ПК любые картинки и вставить их — каждую картинку в отдельный столбец."},
+      {t:"text", text:"Вставить любой текст и сделать его видимым на фоне этих картинок."},
+      {t:"savenote"}
+    ]},
+  { title:"Исправление текста по варианту",
+    hint:"Назначьте паре номер варианта (1–10). Все варианты равны по сложности, отличаются только набором искажений. Ученик выделяет и копирует текст самостоятельно. Проверка: Ctrl+A → единый шрифт и кегль; Формат → Абзац (отступ первой строки 1,25 см, интервал 1,5, выравнивание по ширине); Ctrl+M — сброс прямого форматирования; Ctrl+H — замена двух пробелов на один; цвет чёрный, заливка «Нет». Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Самостоятельно выделить и скопировать текст своего варианта из блока ниже."},
+      {t:"text", text:"Создать новый лист с КНИЖНОЙ ориентацией и вставить туда текст."},
+      {t:"text", text:"Привести текст к правильному виду по списку требований."},
+      {t:"variant"},
+      {t:"savenote"}
+    ]},
+  { title:"Поля страницы",
+    hint:"Формат → Стиль страницы → вкладка «Страница» → блок «Поля». Ученик применяет три набора полей своего варианта и записывает наблюдения в таблицу. Обратить внимание: меняются количество страниц, длина строк, положение абзацев и разрывы. В конце поля возвращаются к 2 см со всех сторон. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Скопировать свой исправленный текст и вставить его на новый лист."},
+      {t:"text", text:"Открыть настройку полей страницы и найти, где задаются левое, правое, верхнее и нижнее поля."},
+      {t:"text", text:"Применить по очереди три набора полей своего варианта и заполнить таблицу наблюдений."},
+      {t:"margins"},
+      {t:"text", text:"Вернуть поля к обычным значениям (по 2 см со всех сторон)."},
+      {t:"savenote"}
+    ]},
+  { title:"Компоновка альбомного листа",
+    hint:"Проверяется композиция на ОДНОМ альбомном листе: фрагмент текста из собственного файла «Горячие клавиши», картинка и таблица 3×3. Инструменты: разрыв страницы, стиль страницы (альбомная), Вставка → Изображение, Вставка → Рамка для свободного размещения, обтекание изображения, Таблица → Вставить таблицу 3×3. Ученик сам придумывает компоновки, требуется минимум две разные. Правильный ответ в поле сохранения: Ctrl+S.",
+    items:[
+      {t:"text", text:"Создать лист с АЛЬБОМНОЙ ориентацией."},
+      {t:"text", text:"Разместить на нём часть текста из собственного файла «Горячие клавиши»."},
+      {t:"text", text:"Вставить картинку."},
+      {t:"text", text:"Создать таблицу 3×3 и заполнить её."},
+      {t:"text", text:"Расположить текст, картинку и таблицу на ОДНОМ листе. Придумать и выполнить не менее двух разных вариантов компоновки."},
+      {t:"savenote"}
+    ]}
+];
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Изучение LibreOffice</title>
+<style>
+:root{
+  --bg0:#0b1d10; --bg1:#14371d;
+  --paper:#fbfaf3; --paper2:#f2f0e3; --line:#e0ddca; --line2:#cfccb8;
+  --ink:#1e2b20; --muted:#68766a; --faint:#93a096;
+  --green:#18a303; --green-d:#0e7a02; --green-t:#e6f4e2; --green-b:#bfe3b6;
+  --blue:#1971c2; --blue-t:#e6f0fa;
+  --amber:#e8930c; --amber-d:#8f5c05; --amber-t:#fcf1da; --amber-b:#f0d9a8;
+  --red:#d63333; --red-d:#a61e1e;
+  --magenta:#c2255c; --acid:#7bd407;
+  --mono:"Ubuntu Mono","DejaVu Sans Mono",Consolas,monospace;
+  --sans:"Ubuntu","Cantarell","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--sans);color:var(--ink);min-height:100vh;padding:0 16px 60px;
+  background:
+    radial-gradient(1100px 600px at 85% -10%,rgba(25,113,194,.20),transparent 60%),
+    radial-gradient(900px 700px at -10% 30%,rgba(24,163,3,.22),transparent 55%),
+    linear-gradient(160deg,var(--bg1),var(--bg0) 55%,#0e2a14);
+}
+.bg-grid,.aurora{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-grid{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:26px 26px}
+.aurora{filter:blur(70px);opacity:.5}
+.aurora i{position:absolute;border-radius:50%;display:block}
+.aurora i:nth-child(1){width:520px;height:520px;left:-140px;top:-120px;background:rgba(24,163,3,.30);animation:drift1 26s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:460px;height:460px;right:-120px;top:20%;background:rgba(25,113,194,.25);animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(90px,60px) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-80px,-50px) scale(1.08)}}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--bg0)}
+::-webkit-scrollbar-thumb{background:var(--green-d);border-radius:8px;border:3px solid var(--bg0)}
+::-webkit-scrollbar-thumb:hover{background:var(--green)}
+*{scrollbar-color:var(--green-d) var(--bg0);scrollbar-width:thin}
+
+/* ===== верхняя панель ===== */
+.topbar{position:sticky;top:0;z-index:50;max-width:1060px;margin:0 auto;
+  background:linear-gradient(180deg,#123a1c,#0d2a13);border:1px solid #1e5a2a;border-top:none;
+  border-radius:0 0 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:#e9f5e6}
+.titlebar{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.docicon{width:34px;height:34px;border-radius:8px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--green),var(--green-d));box-shadow:0 0 0 1px #2f7a1f,0 4px 12px rgba(24,163,3,.4)}
+.docicon svg{width:20px;height:20px}
+.brand b{font-size:17px;display:block;line-height:1.15}
+.brand span{font-size:11.5px;color:#9fc79a;font-family:var(--mono)}
+.topspace{flex:1}
+.chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid #2c6a38;background:#0d2a13;color:#a9d8a2;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.chip.teacher{border-color:var(--amber);color:#ffd894;background:#3a2a08}
+.chip.teacher .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.modebtn{font-family:var(--sans);font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer;
+  border:1.5px solid var(--amber);background:transparent;color:#ffce7a;transition:.18s}
+.modebtn:hover{background:var(--amber);color:#241a04}
+.modebtn.exit{border-color:#4a8f57;color:#bfe6b8}
+.modebtn.exit:hover{background:#2c6a38;color:#fff}
+.menustrip{display:flex;gap:2px;padding:0 10px 8px;position:relative}
+.menu{position:relative}
+.menu>button{font-family:var(--sans);font-size:13.5px;color:#cfe8ca;background:transparent;border:none;padding:6px 13px;border-radius:7px;cursor:pointer}
+.menu>button:hover,.menu.open>button{background:#1d5228;color:#fff}
+.pop{position:absolute;top:calc(100% + 6px);left:0;min-width:240px;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.5);padding:6px;display:none;z-index:60}
+.menu.open .pop{display:block;animation:popIn .14s ease}
+@keyframes popIn{from{opacity:0;transform:translateY(-5px)}}
+.pop button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 11px;border:none;background:none;border-radius:7px;font-size:14px;cursor:pointer;color:var(--ink);text-align:left;font-family:var(--sans)}
+.pop button:hover{background:var(--green-t)}
+.pop .kbd{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 6px;background:var(--paper2)}
+
+/* ===== лист ===== */
+.worksheet{position:relative;z-index:1;max-width:1060px;margin:22px auto 0;background:var(--paper);
+  border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.55);
+  padding:34px 38px 0;animation:rise .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+h1{margin:0 0 4px;font-size:clamp(28px,4.4vw,40px);letter-spacing:-.5px;border-bottom:3px double var(--line2);padding-bottom:14px}
+h1 em{font-style:normal;color:var(--green-d)}
+.subtitle{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:8px 0 20px;letter-spacing:1px}
+
+.student-count-block{background:var(--paper2);border:1.5px solid var(--green-b);border-left:6px solid var(--green);
+  padding:14px 18px;border-radius:10px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.student-count-block label{font-weight:700;font-size:15.5px;color:var(--green-d)}
+.student-count-block input[type="number"]{width:80px;padding:8px;font-size:19px;text-align:center;
+  border:2px solid var(--green-d);border-radius:8px;font-weight:700;font-family:var(--mono);background:#fff;outline:none}
+.student-count-block .note{color:var(--muted);font-size:13px}
+
+.header-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.field label{font-weight:700;display:block;margin-bottom:5px;font-size:13px;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border:1.5px solid var(--line2);border-radius:8px;font-size:16px;font-family:var(--mono);background:#fff;outline:none}
+.field input:focus{border-color:var(--green)}
+
+.students-fio-block{background:var(--paper2);border:2px dashed var(--green-b);padding:16px 18px;border-radius:12px;margin-bottom:18px}
+.students-fio-block h3{margin:0 0 12px;color:var(--green-d);font-size:16px}
+.fio-list{display:flex;flex-direction:column;gap:12px}
+.fio-item{background:#fff;padding:12px 16px;border-radius:9px;border:1px solid var(--line2);border-left:5px solid var(--green);animation:slideIn .3s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}}
+.fio-item label{font-weight:700;display:block;margin-bottom:6px;font-size:14px;color:var(--green-d)}
+.fio-item input{width:100%;padding:12px 14px;border:none;border-bottom:2px solid var(--line2);background:transparent;font-size:19px;font-family:var(--sans);outline:none}
+.fio-item input:focus{border-bottom-color:var(--green)}
+
+.progress-head{font-size:14px;margin-bottom:6px}
+.progress-head b{color:var(--green-d);font-family:var(--mono)}
+.ruler{display:flex;gap:5px;margin:8px 0;flex-wrap:wrap}
+.cell{flex:1 1 60px;height:42px;border-radius:9px;border:1.5px solid var(--line2);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);transition:.2s}
+.cell b{font-size:15px;line-height:1}
+.cell span{font-size:9.5px;color:var(--faint)}
+.cell.locked{opacity:.55}
+.cell.current{border-color:var(--amber);background:var(--amber-t);cursor:pointer;animation:pulse 2.2s ease-in-out infinite}
+.cell.current b{color:var(--amber-d)}
+.cell.done{border-color:var(--green);background:var(--green-t);cursor:pointer}
+.cell.done b{color:var(--green-d)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,147,12,.35)}50%{box-shadow:0 0 0 6px rgba(232,147,12,0)}}
+.progress-bar{background:var(--paper2);border:1px solid var(--line);height:14px;border-radius:8px;overflow:hidden;margin:8px 0 22px}
+.progress-fill{background:linear-gradient(90deg,var(--green-d),var(--green),var(--acid));height:100%;transition:width .5s;text-align:center;color:#fff;font-size:10px;font-weight:700;line-height:14px;font-family:var(--mono)}
+
+.task{margin-bottom:16px;padding:16px 18px;border:1.5px solid var(--line2);border-left:6px solid var(--faint);
+  background:#fff;border-radius:12px;transition:all .3s;position:relative;scroll-margin-top:130px;animation:taskIn .45s ease both;overflow:hidden}
+@keyframes taskIn{from{opacity:0;transform:translateY(12px)}}
+.task.hidden{display:none}
+.task.completed{border-left-color:var(--green);border-color:var(--green-b);background:var(--green-t)}
+.task.current{border-left-color:var(--amber);border-color:var(--amber-b);background:#fffdf6;box-shadow:0 6px 22px rgba(232,147,12,.14)}
+.task-title{font-weight:700;font-size:17.5px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-right:110px}
+.task-status{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11.5px;font-weight:700;letter-spacing:.4px}
+.status-current{background:var(--amber);color:#fff}
+.status-done{background:var(--green);color:#fff}
+.status-locked{background:var(--paper2);color:var(--faint);border:1px solid var(--line2)}
+
+.line{display:flex;align-items:flex-start;gap:12px;padding:7px 10px;border-radius:8px;margin-bottom:4px;background:var(--paper)}
+.ln{flex:none;width:26px;height:26px;border-radius:7px;background:var(--blue-t);color:var(--blue);border:1.5px solid var(--blue);
+  display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;margin-top:1px}
+.lt{font-size:15px;line-height:1.55}
+
+.task.teacher-approved .task-title,
+.task.teacher-approved .task-content{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(14,122,2,.55);color:#7d8f7c}
+.task.teacher-approved .task-content{pointer-events:none}
+.task.teacher-approved .task-content input[type=text]{text-decoration:line-through;color:#7d8f7c}
+.task.teacher-approved .ln{background:var(--green-t);color:var(--green-d);border-color:var(--green-d)}
+.task.teacher-approved .task-content .variant-picker{pointer-events:auto;text-decoration:none}
+.stamp{position:absolute;top:12px;right:14px;transform:rotate(7deg);border:2.5px solid var(--green-d);color:var(--green-d);
+  border-radius:7px;padding:3px 10px;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:2px;
+  display:none;background:rgba(255,255,255,.65);z-index:3}
+.task.teacher-approved .stamp{display:block;animation:stampIn .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{from{opacity:0;transform:rotate(7deg) scale(2.1)}to{opacity:.9;transform:rotate(7deg) scale(1)}}
+
+.task-input{width:100%;padding:10px 13px;border:1.5px solid var(--line2);border-radius:8px;font-size:16px;margin:6px 0 10px;font-family:var(--mono);background:#fff;outline:none}
+.task-input:focus{border-color:var(--blue)}
+.answer-label{font-size:13.5px;font-weight:700;color:var(--muted);display:block;margin:8px 0 2px 2px}
+
+.warning{background:var(--amber-t);border:1.5px solid var(--amber-b);border-left:6px solid var(--amber);color:#6d4a06;
+  padding:13px 16px;border-radius:9px;font-weight:700;margin:10px 0;font-size:14px;line-height:1.6}
+.code-sample{background:#fff;border:1px dashed var(--amber);padding:5px 9px;border-radius:6px;font-family:var(--mono);font-weight:700;color:var(--amber-d);display:inline-block;margin:6px 0 0;font-size:13px}
+
+/* напоминание о сохранении: команду ученик вписывает сам */
+.savenote{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--amber-t);border:1px solid var(--amber-b);
+  border-radius:8px;padding:9px 13px;margin:10px 0 2px;font-size:13.5px;color:var(--amber-d);font-weight:700}
+.key-input{width:190px;padding:7px 11px;border:2px dashed var(--amber);border-radius:7px;background:#fff;
+  font-family:var(--mono);font-size:14px;color:var(--ink);outline:none;font-weight:700}
+.key-input:focus{border-style:solid;border-color:var(--amber-d);box-shadow:0 0 0 3px rgba(232,147,12,.18)}
+.key-input::placeholder{color:#b9a37a;font-weight:400;font-size:12.5px}
+.key-check{display:none;font-family:var(--mono);font-size:11.5px;border-radius:20px;padding:3px 10px;font-weight:700}
+body.teacher-mode .key-check{display:inline-block}
+.key-check.none{display:none!important}
+.key-check.ok{background:var(--green);color:#fff}
+.key-check.bad{background:var(--red);color:#fff}
+
+.reftable{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13.5px}
+.reftable th{background:var(--paper2);border:1.5px solid var(--line2);padding:8px 10px;text-align:left;font-size:13px}
+.reftable td{border:1.5px solid var(--line);height:30px;background:#fff}
+
+/* ===== варианты ===== */
+.variant-box{border:1.5px solid var(--amber-b);border-radius:12px;overflow:hidden;margin:12px 0;background:#fff}
+.variant-picker{background:var(--amber-t);border-bottom:1.5px solid var(--amber-b);padding:12px 14px;display:none;gap:12px;align-items:center;flex-wrap:wrap}
+body.teacher-mode .variant-picker{display:flex}
+.variant-picker label{font-weight:700;font-size:14px;color:var(--amber-d)}
+.variant-picker select{padding:9px 12px;border:2px solid var(--amber);border-radius:8px;background:#fff;font-size:14.5px;font-family:var(--sans);font-weight:700;color:var(--ink);cursor:pointer;min-width:170px}
+.variant-picker .pnote{font-size:12.5px;color:#8f5c05;font-weight:400}
+.variant-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 14px;background:var(--paper2);border-bottom:1.5px solid var(--line2)}
+.variant-badge{font-family:var(--mono);font-weight:700;font-size:13px;background:var(--magenta);color:#fff;border-radius:20px;padding:4px 13px}
+.variant-bar .sp{flex:1}
+.variant-bar .mnote{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.mini-btn{padding:7px 13px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--sans);transition:.15s}
+.mini-btn:hover{background:var(--blue);color:#fff}
+.variant-text{max-height:430px;overflow:auto;padding:18px 20px;background:#fff;white-space:pre-wrap;overflow-wrap:break-word;
+  scrollbar-color:var(--amber) var(--paper2);scrollbar-width:thin}
+.variant-text::-webkit-scrollbar-track{background:var(--paper2)}
+.variant-text::-webkit-scrollbar-thumb{background:var(--amber);border:3px solid var(--paper2);border-radius:8px}
+.variant-text::-webkit-scrollbar-thumb:hover{background:var(--amber-d)}
+.variant-text.open{max-height:none}
+.variant-text p{margin:0 0 10px}
+.reqs{background:var(--green-t);border-top:1.5px solid var(--green-b);padding:13px 16px}
+.reqs b{color:var(--green-d);display:block;margin-bottom:6px;font-size:14px}
+.reqs ul{margin:0;padding-left:20px;font-size:13.5px;line-height:1.75}
+.reqs code{font-family:var(--mono);background:#fff;border:1px solid var(--green-b);border-radius:4px;padding:0 5px;font-size:12.5px}
+
+/* таблица полей */
+.mtable-wrap{overflow-x:auto;padding:0;background:#fff;scrollbar-color:var(--amber) var(--paper2);scrollbar-width:thin}
+.mtable-wrap::-webkit-scrollbar-track{background:var(--paper2)}
+.mtable-wrap::-webkit-scrollbar-thumb{background:var(--amber);border:3px solid var(--paper2);border-radius:8px}
+.mtable{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.mtable th{background:var(--paper2);border:1.5px solid var(--line2);padding:8px 9px;text-align:left;font-size:12.5px;white-space:nowrap}
+.mtable td{border:1.5px solid var(--line);padding:6px 9px;background:#fff}
+.mtable td.num{font-family:var(--mono);font-weight:700;color:var(--amber-d);text-align:center;background:var(--amber-t)}
+.mtable td.setno{font-family:var(--mono);font-weight:700;text-align:center;color:var(--muted);width:56px}
+.mtable input{width:100%;padding:7px 9px;border:1.5px dashed var(--line2);border-radius:6px;font-family:var(--mono);font-size:13.5px;background:var(--paper);outline:none}
+.mtable input:focus{border-style:solid;border-color:var(--blue);background:#fff}
+.mtable td.pg input{text-align:center}
+.mtable td.pg{width:110px}
+
+/* ===== учительское ===== */
+.teacher-hint{background:var(--amber-t);border-left:5px solid var(--amber);padding:10px 14px;margin:10px 0 4px;
+  font-size:13.5px;color:#6d4a06;border-radius:0 8px 8px 0;display:none;line-height:1.6}
+.teacher-hint strong{color:var(--amber-d)}
+body.teacher-mode .teacher-hint{display:block}
+.teacher-approve{background:#fff;border:2px solid var(--green-d);padding:10px 14px;margin:10px 0 0;border-radius:10px;display:none}
+body.teacher-mode .teacher-approve{display:flex;align-items:center}
+.teacher-approve label{font-weight:700;color:var(--green-d);cursor:pointer;display:flex;align-items:center;font-size:14.5px}
+.teacher-approve input[type="checkbox"]{margin-right:11px;transform:scale(1.5);cursor:pointer;accent-color:var(--green-d)}
+.teacher-section{background:var(--amber-t);border:2px dashed var(--amber);padding:18px 20px;border-radius:12px;margin:6px 0 20px;display:none}
+body.teacher-mode .teacher-section{display:block}
+.teacher-section h3{margin:0 0 6px;color:var(--amber-d)}
+.teacher-section p{margin:0 0 10px;font-size:13.5px;color:#6d4a06;line-height:1.6}
+.teacher-section .keyrule{background:#fff;border:1px solid var(--amber-b);border-radius:8px;padding:9px 13px;font-size:13px;color:#6d4a06;margin-bottom:12px}
+.teacher-section .keyrule b{font-family:var(--mono);color:var(--amber-d)}
+.grade-input{padding:9px 12px;font-size:17px;border:2px solid var(--amber);border-radius:8px;width:86px;text-align:center;font-weight:700;font-family:var(--mono);background:#fff;outline:none}
+.t-input{padding:9px 12px;border:2px solid var(--amber);border-radius:8px;font-size:15px;background:#fff;outline:none;font-family:var(--sans)}
+.t-row{margin:12px 0;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.t-row label{font-size:14px}
+
+.btn{padding:10px 17px;border:none;border-radius:9px;cursor:pointer;font-weight:700;font-size:14px;margin:4px 4px 0 0;font-family:var(--sans);transition:.15s}
+.btn:active{transform:translateY(1px)}
+.btn-save{background:var(--green-d);color:#fff}.btn-save:hover{background:var(--green)}
+.btn-lock{background:var(--red);color:#fff}.btn-lock:hover{background:var(--red-d)}
+.btn-unlock{background:#6b7a6e;color:#fff}.btn-unlock:hover{background:#57655a}
+.btn-print{background:var(--blue);color:#fff}.btn-print:hover{background:#125a9c}
+
+.locked-banner{display:none;background:var(--red);color:#fff;padding:14px;text-align:center;border-radius:10px;font-weight:700;margin-bottom:16px;font-size:15.5px}
+body.locked .locked-banner{display:block}
+body.locked input,body.locked .student-count-block{pointer-events:none;opacity:.8}
+body.locked .teacher-section .grade-input,
+body.locked .teacher-section .t-input,
+body.locked .teacher-section .btn-unlock,
+body.locked .teacher-approve input,
+body.locked .student-count-block input,
+body.locked .variant-picker,
+body.locked .variant-picker select{pointer-events:auto;opacity:1}
+
+.statusbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-top:1.5px solid var(--line2);background:var(--paper2);
+  margin:0 -38px;padding:10px 38px;border-radius:0 0 16px 16px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.statusbar .sp{flex:1}
+.statusbar b{color:var(--green-d)}
+
+.password-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(7,18,10,.72);z-index:100;justify-content:center;align-items:center;padding:20px}
+.password-modal.active{display:flex}
+.password-box{background:var(--paper);padding:26px;border-radius:14px;border:1px solid var(--line2);width:340px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:popIn .18s ease}
+.password-box h3{margin:0 0 8px}
+.password-box p{font-size:14px;color:var(--muted);margin:0 0 6px}
+.password-box input{width:100%;padding:12px 14px;margin:10px 0;border:2px solid var(--line2);border-radius:9px;font-size:17px;font-family:var(--mono);outline:none}
+.password-box input:focus{border-color:var(--amber)}
+#passwordError{color:var(--red);font-weight:700;font-size:13px}
+
+.toasts{position:fixed;right:18px;bottom:18px;z-index:120;display:flex;flex-direction:column;gap:9px}
+.toast{background:#122e18;color:#dff2da;border:1px solid #2c6a38;border-left:5px solid var(--green);border-radius:10px;padding:11px 16px;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:toastIn .25s ease;max-width:330px}
+.toast.warn{border-left-color:var(--amber)}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}}
+.toast.out{opacity:0;transform:translateX(30px);transition:.3s}
+
+:focus-visible{outline:3px solid rgba(25,113,194,.55);outline-offset:2px}
+@media (max-width:720px){
+  body{padding:0 8px 40px}
+  .worksheet{padding:20px 16px 0}
+  .statusbar{margin:0 -16px;padding:10px 16px}
+  .header-fields{grid-template-columns:1fr}
+  .cell{flex:1 1 22%}
+  .brand span{display:none}
+  .task-title{padding-right:0}
+  .variant-picker select{min-width:100%}
+  .key-input{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.aurora,.bg-grid,.teacher-section,.btn,.password-modal,.teacher-approve,.student-count-block,.toasts,.variant-picker,.mini-btn,.key-check{display:none!important}
+  .teacher-hint{display:none!important}
+  .worksheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0}
+  .task.hidden{display:block!important;opacity:.65}
+  .task{break-inside:avoid;animation:none}
+  .variant-text{max-height:none;overflow:visible}
+  .mtable{min-width:0}
+  .statusbar{margin:0;padding:10px 0;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="titlebar">
+    <div class="docicon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15H6z" fill="#fff"/><path d="M15 2v5h5" fill="#c9ecbf"/><path d="M9 12h8M9 15.5h8M9 8.5h3" stroke="#0e7a02" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand"><b>Изучение LibreOffice</b><span>практическая работа · ОС Linux</span></div>
+    <div class="topspace"></div>
+    <span class="chip"><span class="dot"></span><span id="saveChipText">не сохранено</span></span>
+    <span class="chip teacher" id="teacherChip" style="display:none"><span class="dot"></span>УЧИТЕЛЬ</span>
+    <button class="modebtn" id="modeBtn" onclick="onModeBtn()">🔐 Режим учителя</button>
+  </div>
+  <nav class="menustrip">
+    <div class="menu" data-menu="file">
+      <button onclick="toggleMenu('file')">Файл</button>
+      <div class="pop">
+        <button onclick="menuAct('save')">💾 Сохранить</button>
+        <button onclick="menuAct('print')">🖨 Печать<span class="kbd">Ctrl+P</span></button>
+      </div>
+    </div>
+    <div class="menu" data-menu="view">
+      <button onclick="toggleMenu('view')">Вид</button>
+      <div class="pop">
+        <button onclick="menuAct('student')">👤 Режим ученика</button>
+        <button onclick="menuAct('teacher')">🔐 Режим учителя…</button>
+      </div>
+    </div>
+    <div class="menu" data-menu="help">
+      <button onclick="toggleMenu('help')">Справка</button>
+      <div class="pop">
+        <button onclick="menuAct('about')">📄 О работе</button>
+        <button onclick="menuAct('keys')">⌨ Сочетания клавиш</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="worksheet">
+  <h1>📝 Изучение <em>LibreOffice</em></h1>
+  <div class="subtitle">ПРАКТИЧЕСКАЯ РАБОТА · ТЕКСТ · ГОРЯЧИЕ КЛАВИШИ · ТАБЛИЦЫ · ИЗОБРАЖЕНИЯ · ПОЛЯ · ВЁРСТКА · 7 КЛАСС</div>
+
+  <div class="student-count-block">
+    <label for="studentCount">Количество учеников:</label>
+    <input type="number" id="studentCount" min="1" max="2" value="1" onchange="renderStudentFields()">
+    <span class="note">(1 или 2 · работают за одним ПК)</span>
+  </div>
+
+  <div class="locked-banner" id="lockedBanner">
+    🔒 Работа проверена и закреплена учителем. Редактирование заблокировано.
+  </div>
+
+  <div class="header-fields">
+    <div class="field">
+      <label for="klass">Класс:</label>
+      <input type="text" id="klass" placeholder="7А">
+    </div>
+    <div class="field">
+      <label for="date">Дата:</label>
+      <input type="text" id="date" value="29.11.2026">
+    </div>
+    <div class="field">
+      <label for="pc">№ ПК (один на всех):</label>
+      <input type="text" id="pc" placeholder="1">
+    </div>
+  </div>
+
+  <div class="students-fio-block">
+    <h3>👥 Участники работы</h3>
+    <div class="fio-list" id="fioList"></div>
+  </div>
+
+  <div class="progress-head"><strong>Прогресс:</strong> <b><span id="doneCount">0</span> / <span id="totalCount">11</span></b> заданий проверено учителем</div>
+  <div class="ruler" id="ruler"></div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%">0%</div>
+  </div>
+
+  <div id="tasks"></div>
+
+  <div class="teacher-section">
+    <h3>👨‍🏫 Блок учителя</h3>
+    <p>Проверьте текущее задание у ученика. Отметьте «Задание выполнено верно» — задание будет зачёркнуто, а следующее откроется. При переходе в режим ученика ученик сразу увидит новый вопрос. Номера вариантов назначаются в заданиях 9 и 10.</p>
+    <div class="keyrule">В полосе «НЕ ЗАБЫВАЕМ СОХРАНЯТЬ» ученик вписывает сочетание самостоятельно. Правильный ответ — <b>Ctrl+S</b>. Отметка о верности появляется рядом с полем только в режиме учителя и только когда поле заполнено.</div>
+
+    <div class="t-row">
+      <label><strong>Оценка:</strong>
+        <input type="text" class="grade-input" id="grade" placeholder="5">
+      </label>
+      <label><strong>Подпись учителя:</strong>
+        <input type="text" class="t-input" id="teacherName" placeholder="И.О. Фамилия" style="width:250px;">
+      </label>
+    </div>
+
+    <div>
+      <button class="btn btn-save" onclick="saveProgress(false)">💾 Сохранить прогресс</button>
+      <button class="btn btn-lock" onclick="lockWork()">🔒 Закрепить и заблокировать</button>
+      <button class="btn btn-unlock" onclick="unlockWork()">🔓 Разблокировать</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ Печать</button>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span>Задание: <b id="stStep">1</b> / <span id="stTotal">11</span></span>
+    <span>Проверено: <b id="stDone">0</b> / <span id="stTotal2">11</span></span>
+    <span class="sp"></span>
+    <span id="stSaved">не сохранено</span>
+    <span>Режим: <b id="stMode">ученик</b></span>
+  </div>
+</div>
+
+<div class="password-modal" id="passwordModal">
+  <div class="password-box">
+    <h3>🔐 Вход в режим учителя</h3>
+    <p>Введите пароль:</p>
+    <input type="password" id="teacherPassword" placeholder="Пароль">
+    <div>
+      <button class="btn btn-save" onclick="checkPassword()">Войти</button>
+      <button class="btn btn-unlock" onclick="closePasswordModal()">Отмена</button>
+    </div>
+    <p id="passwordError" style="display:none;">Неверный пароль!</p>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+    const STORAGE_KEY = "libreoffice_practice_v8";
+    const TOTAL_STEPS = TASKS.length;
+    let assignedVariant = 1;
+    let assignedMargins = 1;
+    let loading = false;
+
+    /* ================= ТЕКСТ О LIBREOFFICE ================= */
+    const BLOCKS = [
+      {k:'h', text:'LibreOffice — свободный офисный пакет'},
+      {k:'p', text:'LibreOffice — это свободный офисный пакет программ, который распространяется с открытым исходным кодом. Его можно бесплатно устанавливать дома, в школе и в организации, не покупая лицензию. Пакет работает в операционных системах Linux, Windows и macOS, поэтому документ, созданный на одном компьютере, спокойно открывается на другом. Он полностью переведён на русский язык, включая меню, справку и проверку орфографии.'},
+      {k:'h', text:'Немного истории'},
+      {k:'p', text:'История пакета началась в 1985 году с программы StarOffice. Позже её купила компания Sun Microsystems, а в 2000 году исходный код был открыт, и появился проект OpenOffice.org. В 2010 году сообщество разработчиков создало независимую организацию The Document Foundation и выпустило ответвление под названием LibreOffice. С тех пор новые версии выходят регулярно, а развивать программу помогают программисты и переводчики со всего мира.'},
+      {k:'p', text:'Сегодня LibreOffice — самый известный свободный офисный пакет. Он входит в состав большинства дистрибутивов Linux и устанавливается вместе с системой. Именно поэтому в компьютерном классе на Linux мы открываем текстовый редактор сразу после запуска компьютера, ничего дополнительно не скачивая.'},
+      {k:'h', text:'Из чего состоит пакет'},
+      {k:'p', text:'Текстовый редактор Writer предназначен для работы с документами: рефератами, отчётами, заявлениями, книгами и рассылками. В нём есть стили, таблицы, изображения, колонтитулы, автоматическое оглавление и проверка орфографии. Табличный процессор Calc служит для расчётов: в нём строят таблицы с формулами, диаграммы и сводные таблицы. Программа Impress нужна для презентаций со слайдами, анимацией и заметками докладчика.'},
+      {k:'p', text:'Кроме трёх самых известных программ в пакет входят векторный редактор Draw, система управления базами данных Base и редактор формул Math. Все приложения запускаются из единого стартового центра и умеют обмениваться данными между собой. Например, диаграмму из Calc можно вставить в текст Writer, и она останется связанной с исходными числами.'},
+      {k:'h', text:'Форматы и совместимость'},
+      {k:'p', text:'Основной формат LibreOffice называется ODF — Open Document Format. Текстовые документы сохраняются с расширением odt, таблицы — ods, презентации — odp. Этот формат утверждён как международный стандарт, поэтому документы остаются читаемыми спустя годы и не зависят от одной компании. Пакет также открывает и сохраняет файлы форматов docx, xlsx и pptx, а любой документ можно одним движением экспортировать в PDF.'},
+      {k:'p', text:'Важно помнить правило сохранения: файл нужно класть в понятную папку и давать ему осмысленное имя. В нашем классе это Рабочий стол, папка класса и папка с фамилией ученика. В имени файла указывают фамилию, имя, класс, дату и название работы — тогда нужный документ легко найти и учителю, и ученику.'},
+      {k:'h', text:'Работа в текстовом редакторе Writer'},
+      {k:'p', text:'Окно редактора состоит из строки меню, панелей инструментов, боковой панели, рабочей области листа и строки состояния. В строке меню собраны команды Файл, Правка, Вид, Вставка, Формат, Стили, Таблица, Сервис, Окно и Справка. Наведя курсор на пункт меню, можно увидеть подсказку с сочетанием клавиш — так удобно учить горячие клавиши прямо во время работы.'},
+      {k:'p', text:'Грамотное оформление начинается со стилей. Стиль абзаца задаёт шрифт, кегль, выравнивание, отступ первой строки и межстрочный интервал сразу для всего текста. Если менять оформление вручную в каждом абзаце, документ быстро становится неряшливым. Для учебного текста обычно используют шрифт размером четырнадцать пунктов, выравнивание по ширине, отступ первой строки полтора сантиметра и полуторный межстрочный интервал.'},
+      {k:'p', text:'В документ можно вставлять изображения и таблицы, задавать фон страницы и фон ячеек, настраивать обтекание картинки текстом. Чтобы надпись читалась на пёстром фоне, применяют полупрозрачную подложку, затемнение изображения, тень или обводку символов и контрастный цвет шрифта. Ориентация страницы переключается в свойствах стиля страницы: книжная подходит для реферата, альбомная — для схем и широких таблиц.'},
+      {k:'p', text:'Поля страницы определяют, сколько текста помещается на листе. Левое поле делают больше правого, если документ будут подшивать. При уменьшении полей строки становятся длиннее, а количество страниц уменьшается; при увеличении текст сжимается и занимает больше листов. Изменение полей видно сразу, поэтому перед печатью стоит проверить, как документ выглядит целиком.'},
+      {k:'p', text:'Горячие клавиши экономят время: Ctrl+Z отменяет последнее действие, Ctrl+C и Ctrl+V копируют и вставляют, Ctrl+B делает начертание полужирным, Ctrl+E выравнивает по центру, Ctrl+J выравнивает по ширине, а Ctrl+M сбрасывает прямое форматирование выделенного текста. Поиск и замена по Ctrl+H помогает быстро убрать двойные пробелы и исправить повторяющиеся ошибки во всём документе.'},
+      {k:'h', text:'Почему это удобно в школе'},
+      {k:'p', text:'LibreOffice не требует подключения к сети, работает на школьных компьютерах с Linux и не отвлекает рекламой. Ученик может продолжить работу дома на любом другом компьютере и открыть свой файл без потери оформления. Освоив один офисный пакет, легко перейти к любому другому: расположение команд и логика работы с текстом, таблицами и изображениями у них очень похожи.'}
+    ];
+
+    /* ============ ЕДИНЫЙ НАБОР ИСКАЖЕНИЙ: все варианты равны по сложности ============ */
+    const DEFECT = {
+      fonts:['Georgia, serif','"Comic Sans MS", cursive','"Courier New", monospace','Impact, sans-serif','Verdana, sans-serif','"Times New Roman", serif'],
+      sizes:[10,24,12,21,15,26],
+      colors:['#c2255c','#1971c2','#e8930c','#5f3dc4','#0b7285','#d63333','#2b8a3e','#e67700'],
+      fills:['#fff3bf','#d0ebff','#ffe3e3','#e5dbff','#c3fae8','#ffec99'],
+      aligns:['left','center','right','justify'],
+      indents:[0,70,-16,45,12],
+      lh:[0.9,2.4,1.1,1.9],
+      ls:[-0.8,3.4,0,1.6],
+      margins:[0,26,3,18]
+    };
+    const MARGIN_VARIANTS = [
+      [[2,2,2,2],[3,1.5,2,2],[1,1,1.5,1.5]],
+      [[2.5,2.5,2,2],[1.5,3,2,2],[0.5,0.5,1,1]],
+      [[2,2,2,2],[2,2,3,1],[3,3,1,1]],
+      [[1.5,1.5,2,2],[3.5,1,2.5,2.5],[0.8,0.8,0.8,0.8]],
+      [[2,2,2.5,2.5],[1,3,1.5,3],[2.5,2.5,0.5,0.5]],
+      [[3,3,2,2],[1.2,1.2,3,3],[0.5,2,1,2]],
+      [[2,2,2,2],[4,1,2,2],[1,1,2.5,2.5]],
+      [[2.5,2,2,2],[1,2.5,3,1.5],[0.7,0.7,1.2,1.2]],
+      [[2,2,3,3],[3,3,1.5,1.5],[1.5,0.5,2,1]],
+      [[1.8,1.8,2.2,2.2],[3.2,1.2,2.8,1.2],[0.6,0.6,0.6,0.6]]
+    ];
+
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function cm(v){ return String(v).replace('.',','); }
+    function breakSpaces(t,k){
+      let out = t.replace(/([,.!?;:]) /g, function(m,p,off){ return (off % 3 === 0) ? p : m; });
+      const parts = out.split(' ');
+      if (parts.length > 8){
+        const j = (k % 5) + 3;
+        out = parts.slice(0,j).join(' ') + parts[j] + ' ' + parts.slice(j+1).join(' ');
+      }
+      return out;
+    }
+    function addSpaces(t,k){
+      const p = t.split(' ');
+      return p.map(function(w,i){ return (i % 5 === (k % 5)) ? w + '  ' : w; }).join(' ');
+    }
+    function buildVariantHTML(v){
+      const seed = v * 3;
+      const D = DEFECT;
+      let html = '';
+      BLOCKS.forEach(function(b,i){
+        const k = (i*7 + seed);
+        let t = b.text;
+        t = breakSpaces(t,k);
+        t = addSpaces(t,k);
+        if (b.k === 'p' && (i + v) % 4 === 2) t = t.toUpperCase();
+        const st = [];
+        st.push('font-family:' + D.fonts[k % D.fonts.length]);
+        st.push('font-size:' + (D.sizes[(k+1) % D.sizes.length] + (b.k==='h' ? 5 : 0)) + 'px');
+        st.push('color:' + D.colors[(k+2) % D.colors.length]);
+        if (i % 2 === 0) st.push('background:' + D.fills[k % D.fills.length]);
+        st.push('text-align:' + D.aligns[(k+3) % D.aligns.length]);
+        st.push('text-indent:' + D.indents[(k+1) % D.indents.length] + 'px');
+        st.push('line-height:' + D.lh[k % D.lh.length]);
+        st.push('letter-spacing:' + D.ls[k % D.ls.length] + 'px');
+        st.push('margin:' + D.margins[k % D.margins.length] + 'px 0');
+        if (b.k === 'h') st.push('font-weight:' + ((i + v) % 3 === 0 ? '400' : '800'));
+        html += '<p style="' + st.join(';') + '">' + esc(t) + '</p>';
+      });
+      return html;
+    }
+
+    /* ================= СПЕЦБЛОКИ ================= */
+    const RULES_HTML =
+      '<div class="warning">⚠️ ГЛАВНОЕ ТРЕБОВАНИЕ К СОХРАНЕНИЮ:<br>' +
+      'Сохранять ВСЕ свои работы ТОЛЬКО на <strong>Рабочий стол</strong> → ТОЛЬКО в <strong>папку своего класса</strong> → ТОЛЬКО в <strong>папку СО СВОЕЙ фамилией</strong>.<br>' +
+      '(Если такой папки нет – вы должны создать её!).<br>' +
+      'Имя файла: <strong>ФАМИЛИЯ ИМЯ КЛАСС ДАТА - НАЗВАНИЕ</strong><br>' +
+      '<span class="code-sample">Образец: Иванов Иван 7А 29.11.2026 - Горячие клавиши.odt</span></div>';
+    const TABLE_HTML =
+      '<table class="reftable"><tr><th>Название</th><th>клавиша № 2</th><th>название Операции/Действия</th><th>Примечание</th></tr>' +
+      '<tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>';
+
+    function saveNoteHTML(n){
+      return '<div class="savenote">⚠️ НЕ ЗАБЫВАЕМ СОХРАНЯТЬ' +
+        '<input type="text" class="key-input" data-answer="savekey_' + n + '" placeholder="впишите сочетание клавиш" autocomplete="off">' +
+        '<span>или кнопкой на панели</span>' +
+        '<span class="key-check none"></span></div>';
+    }
+    function variantHTML(){
+      let opts = '';
+      for (let i=1;i<=10;i++) opts += '<option value="' + i + '">Вариант ' + i + '</option>';
+      return '<div class="variant-box">' +
+        '<div class="variant-picker">' +
+          '<label for="variantSelect">👨‍🏫 Назначить ученику вариант:</label>' +
+          '<select id="variantSelect" onchange="setVariant(this.value)">' + opts + '</select>' +
+          '<span class="pnote">Все варианты равны по сложности.</span>' +
+        '</div>' +
+        '<div class="variant-bar">' +
+          '<span class="variant-badge" id="variantBadge">ВАРИАНТ 1</span>' +
+          '<span class="sp"></span>' +
+          '<button class="mini-btn" id="expandBtn" onclick="toggleVariantHeight()">↕ Развернуть</button>' +
+        '</div>' +
+        '<div class="variant-text" id="variantText"></div>' +
+        '<div class="reqs"><b>✅ Привести текст к правильному виду:</b><ul>' +
+          '<li>Шрифт всего текста — <code>Liberation Serif</code> (или Times New Roman), размер <code>14 пт</code></li>' +
+          '<li>Цвет шрифта — <code>чёрный</code>, заливка (фон текста) — <code>нет</code></li>' +
+          '<li>Основной текст — выравнивание <code>по ширине</code></li>' +
+          '<li>Заголовки — <code>по центру</code>, полужирные, 16 пт, без отступа первой строки</li>' +
+          '<li>Отступ первой строки абзаца — <code>1,25 см</code>, межстрочный интервал — <code>1,5</code></li>' +
+          '<li>Восстановить пропущенные пробелы после знаков препинания и между словами</li>' +
+          '<li>Убрать двойные и тройные пробелы</li>' +
+          '<li>Вернуть обычный регистр там, где текст набран ЗАГЛАВНЫМИ</li>' +
+          '<li>Убрать пустые строки и лишние разрывы, абзацы идут подряд</li>' +
+          '<li>Страница — <code>книжная</code>, поля по 2 см, объём — не менее 2 страниц</li>' +
+        '</ul></div></div>';
+    }
+    function marginsHTML(){
+      let opts = '';
+      for (let i=1;i<=10;i++) opts += '<option value="' + i + '">Вариант ' + i + '</option>';
+      return '<div class="variant-box">' +
+        '<div class="variant-picker">' +
+          '<label for="marginsSelect">👨‍🏫 Назначить ученику вариант:</label>' +
+          '<select id="marginsSelect" onchange="setMarginsVariant(this.value)">' + opts + '</select>' +
+          '<span class="pnote">Все варианты равны по сложности.</span>' +
+        '</div>' +
+        '<div class="variant-bar">' +
+          '<span class="variant-badge" id="marginsBadge">ВАРИАНТ 1</span>' +
+          '<span class="sp"></span>' +
+          '<span class="mnote">значения полей — в сантиметрах</span>' +
+        '</div>' +
+        '<div class="mtable-wrap"><table class="mtable">' +
+          '<thead><tr><th>Набор</th><th>Левое</th><th>Правое</th><th>Верхнее</th><th>Нижнее</th><th>Страниц стало</th><th>Что изменилось в документе</th></tr></thead>' +
+          '<tbody id="marginsBody"></tbody>' +
+        '</table></div>' +
+        '<div class="reqs"><b>✅ Что сделать:</b><ul>' +
+          '<li>Применить набор 1, посмотреть результат и заполнить первую строку таблицы</li>' +
+          '<li>Так же применить набор 2 и набор 3</li>' +
+          '<li>Сравнить: как изменились длина строк, количество страниц и расположение абзацев</li>' +
+          '<li>Поля меняются: Формат → Стиль страницы → вкладка «Страница» → блок «Поля»</li>' +
+        '</ul></div></div>';
+    }
+
+    /* ================= ПОСТРОЕНИЕ ================= */
+    function buildTasks(){
+      const wrap = document.getElementById('tasks');
+      const ruler = document.getElementById('ruler');
+      wrap.innerHTML = '';
+      ruler.innerHTML = '';
+      TASKS.forEach(function(task, idx){
+        const n = idx + 1;
+        const sec = document.createElement('section');
+        sec.className = 'task hidden';
+        sec.dataset.step = n;
+        sec.id = 'task-' + n;
+        let body = '', num = 0;
+        task.items.forEach(function(it){
+          if (it.t === 'text'){ num++; body += '<div class="line"><span class="ln">' + num + '</span><span class="lt">' + it.text + '</span></div>'; }
+          else if (it.t === 'answer'){ body += '<label class="answer-label" for="' + it.id + '">' + it.label + '</label><input type="text" class="task-input" id="' + it.id + '" data-answer="' + it.id + '" placeholder="' + it.ph + '">'; }
+          else if (it.t === 'rules'){ body += RULES_HTML; }
+          else if (it.t === 'savenote'){ body += saveNoteHTML(n); }
+          else if (it.t === 'table'){ body += TABLE_HTML; }
+          else if (it.t === 'variant'){ body += variantHTML(); }
+          else if (it.t === 'margins'){ body += marginsHTML(); }
+        });
+        const approveText = (n === TOTAL_STEPS) ? '✅ Задание выполнено верно — ЗАВЕРШИТЬ работу' : '✅ Задание выполнено верно — перейти к следующему';
+        sec.innerHTML =
+          '<div class="stamp">ПРОВЕРЕНО</div>' +
+          '<div class="task-title">Задание ' + n + '. ' + task.title + ' <span class="task-status" id="status-' + n + '"></span></div>' +
+          '<div class="task-content">' + body + '</div>' +
+          '<div class="teacher-hint"><strong>Для учителя:</strong> ' + task.hint + '</div>' +
+          '<div class="teacher-approve"><label><input type="checkbox" data-approve="' + n + '"> ' + approveText + '</label></div>';
+        wrap.appendChild(sec);
+
+        const cell = document.createElement('div');
+        cell.className = 'cell locked';
+        cell.id = 'cell-' + n;
+        cell.innerHTML = '<b>' + n + '</b><span>ЗАД.</span>';
+        cell.addEventListener('click', function(){
+          const t = document.getElementById('task-' + n);
+          if (t && !t.classList.contains('hidden')) t.scrollIntoView({behavior:'smooth', block:'start'});
+        });
+        ruler.appendChild(cell);
+      });
+
+      document.querySelectorAll('.teacher-approve input[type="checkbox"]').forEach(function(cb){
+        cb.addEventListener('change', function(){
+          updateTaskVisibility();
+          autoSave();
+          if (cb.checked){
+            const n = parseInt(cb.dataset.approve);
+            toast('Задание ' + n + ' проверено ✔' + (n < TOTAL_STEPS ? ' — открыто задание ' + (n+1) : ' — работа выполнена!'));
+            if (n < TOTAL_STEPS){
+              setTimeout(function(){
+                const t = document.getElementById('task-' + (n+1));
+                if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+              }, 350);
+            }
+          }
+        });
+      });
+
+      wrap.addEventListener('input', function(e){
+        const el = e.target;
+        if (el && el.matches && el.matches('[data-answer]')){
+          if (el.dataset.answer.indexOf('savekey_') === 0) updateKeyChecks();
+          autoSave();
+        }
+      });
+
+      document.getElementById('totalCount').textContent = TOTAL_STEPS;
+      document.getElementById('stTotal').textContent = TOTAL_STEPS;
+      document.getElementById('stTotal2').textContent = TOTAL_STEPS;
+
+      renderVariant();
+      renderMargins();
+      updateKeyChecks();
+    }
+
+    /* ================= ВАРИАНТ ТЕКСТА ================= */
+    function renderVariant(){
+      const box = document.getElementById('variantText');
+      if (!box) return;
+      box.innerHTML = buildVariantHTML(assignedVariant);
+      document.getElementById('variantBadge').textContent = 'ВАРИАНТ ' + assignedVariant;
+      const sel = document.getElementById('variantSelect');
+      if (sel) sel.value = String(assignedVariant);
+      box.scrollTop = 0;
+    }
+    function setVariant(v){
+      let n = parseInt(v);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 10) n = 10;
+      assignedVariant = n;
+      renderVariant();
+      saveProgress(true);
+      toast('Назначен вариант ' + n);
+    }
+    function toggleVariantHeight(){
+      const box = document.getElementById('variantText');
+      const btn = document.getElementById('expandBtn');
+      box.classList.toggle('open');
+      btn.textContent = box.classList.contains('open') ? '↕ Свернуть' : '↕ Развернуть';
+    }
+
+    /* ================= ВАРИАНТ ПОЛЕЙ ================= */
+    function renderMargins(){
+      const body = document.getElementById('marginsBody');
+      if (!body) return;
+      const sets = MARGIN_VARIANTS[assignedMargins-1];
+      let h = '';
+      sets.forEach(function(s,i){
+        const n = i + 1;
+        h += '<tr><td class="setno">' + n + '</td>' +
+             '<td class="num">' + cm(s[0]) + '</td><td class="num">' + cm(s[1]) + '</td>' +
+             '<td class="num">' + cm(s[2]) + '</td><td class="num">' + cm(s[3]) + '</td>' +
+             '<td class="pg"><input type="text" data-answer="m_pages_' + n + '" placeholder="—" autocomplete="off"></td>' +
+             '<td><input type="text" data-answer="m_note_' + n + '" placeholder="запишите наблюдение" autocomplete="off"></td></tr>';
+      });
+      body.innerHTML = h;
+      document.getElementById('marginsBadge').textContent = 'ВАРИАНТ ' + assignedMargins;
+      const sel = document.getElementById('marginsSelect');
+      if (sel) sel.value = String(assignedMargins);
+    }
+    function setMarginsVariant(v){
+      let n = parseInt(v);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 10) n = 10;
+      assignedMargins = n;
+      renderMargins();
+      saveProgress(true);
+      toast('Назначен вариант полей ' + n);
+    }
+
+    /* ================= ПРОВЕРКА ПОЛЯ СОХРАНЕНИЯ (только учителю) ================= */
+    function updateKeyChecks(){
+      document.querySelectorAll('[data-answer^="savekey_"]').forEach(function(inp){
+        const badge = inp.parentNode.querySelector('.key-check');
+        if (!badge) return;
+        const v = inp.value.toLowerCase().replace(/\s+/g,'').replace(/＋/g,'+');
+        if (!v){ badge.textContent = ''; badge.className = 'key-check none'; }
+        else if (v === 'ctrl+s' || v === 'ctrls'){ badge.textContent = '✓ верно'; badge.className = 'key-check ok'; }
+        else { badge.textContent = '✗ неверно'; badge.className = 'key-check bad'; }
+      });
+    }
+
+    /* ================= РЕЖИМЫ ================= */
+    function setMode(mode){
+      document.body.classList.remove('teacher-mode');
+      const mb = document.getElementById('modeBtn');
+      const tc = document.getElementById('teacherChip');
+      if (mode === 'teacher'){
+        document.body.classList.add('teacher-mode');
+        mb.textContent = '👤 Вернуться к ученику';
+        mb.classList.add('exit');
+        tc.style.display = '';
+        updateKeyChecks();
+      } else {
+        mb.textContent = '🔐 Режим учителя';
+        mb.classList.remove('exit');
+        tc.style.display = 'none';
+      }
+      document.getElementById('stMode').textContent = (mode === 'teacher') ? 'учитель' : 'ученик';
+      updateTaskVisibility();
+      setTimeout(function(){
+        const t = document.getElementById('task-' + getCurrentStep());
+        if (t && !t.classList.contains('hidden')) t.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 80);
+    }
+    function onModeBtn(){
+      if (document.body.classList.contains('teacher-mode')) setMode('student');
+      else requestTeacherMode();
+    }
+
+    /* ================= ФИО ================= */
+    function renderStudentFields(){
+      const countInput = document.getElementById('studentCount');
+      let count = parseInt(countInput.value);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 2) count = 2;
+      countInput.value = count;
+      const saved = {};
+      document.querySelectorAll('.fio-item input').forEach(function(inp){ saved[inp.id] = inp.value; });
+      const list = document.getElementById('fioList');
+      list.innerHTML = '';
+      for (let i=1;i<=count;i++){
+        const item = document.createElement('div');
+        item.className = 'fio-item';
+        const id = 'fio_' + i;
+        item.innerHTML = '<label for="' + id + '">ФИО ученика №' + i + ':</label>' +
+                         '<input type="text" id="' + id + '" placeholder="Фамилия Имя">';
+        list.appendChild(item);
+        item.querySelector('input').addEventListener('input', autoSave);
+      }
+      Object.keys(saved).forEach(function(id){
+        const el = document.getElementById(id);
+        if (el) el.value = saved[id];
+      });
+      autoSave();
+    }
+
+    /* ================= ПАРОЛЬ ================= */
+    function requestTeacherMode(){
+      document.getElementById('passwordModal').classList.add('active');
+      document.getElementById('teacherPassword').focus();
+    }
+    function closePasswordModal(){
+      document.getElementById('passwordModal').classList.remove('active');
+      document.getElementById('teacherPassword').value = '';
+      document.getElementById('passwordError').style.display = 'none';
+    }
+    function checkPassword(){
+      const pwd = document.getElementById('teacherPassword').value;
+      if (pwd === TEACHER_PASSWORD){
+        closePasswordModal();
+        setMode('teacher');
+        toast('Режим учителя включён ✔');
+      } else {
+        document.getElementById('passwordError').style.display = 'block';
+      }
+    }
+    document.getElementById('teacherPassword').addEventListener('keypress', function(e){
+      if (e.key === 'Enter') checkPassword();
+    });
+
+    /* ================= ВИДИМОСТЬ ================= */
+    function getApprovedSteps(){
+      const s = new Set();
+      document.querySelectorAll('.teacher-approve input[type="checkbox"]').forEach(function(cb){
+        if (cb.checked) s.add(parseInt(cb.dataset.approve));
+      });
+      return s;
+    }
+    function getCurrentStep(){
+      const a = getApprovedSteps();
+      let cur = 1;
+      for (let i=1;i<=TOTAL_STEPS;i++){
+        if (a.has(i)) cur = i + 1; else break;
+      }
+      if (cur > TOTAL_STEPS) cur = TOTAL_STEPS;
+      return cur;
+    }
+    function updateTaskVisibility(){
+      const approved = getApprovedSteps();
+      const isTeacher = document.body.classList.contains('teacher-mode');
+      const cur = getCurrentStep();
+      document.querySelectorAll('.task').forEach(function(task){
+        const step = parseInt(task.dataset.step);
+        task.classList.remove('hidden','current','completed','teacher-approved');
+        const isAppr = approved.has(step);
+        const isCur = (step === cur);
+        if (isTeacher){
+          if (isAppr) task.classList.add('completed','teacher-approved');
+          else if (isCur) task.classList.add('current');
+        } else {
+          if (isAppr) task.classList.add('completed','teacher-approved');
+          else if (isCur) task.classList.add('current');
+          else task.classList.add('hidden');
+        }
+        const st = document.getElementById('status-' + step);
+        if (st){
+          st.className = 'task-status';
+          if (isAppr){ st.classList.add('status-done'); st.textContent = '✓ Проверено'; }
+          else if (isCur){ st.classList.add('status-current'); st.textContent = '▶ Текущее'; }
+          else { st.classList.add('status-locked'); st.textContent = '🔒 Закрыто'; }
+        }
+        const cell = document.getElementById('cell-' + step);
+        if (cell) cell.className = 'cell ' + (isAppr ? 'done' : (isCur ? 'current' : 'locked'));
+      });
+      document.getElementById('stStep').textContent = cur;
+      updateProgress();
+    }
+    function updateProgress(){
+      const count = getApprovedSteps().size;
+      const percent = Math.round((count / TOTAL_STEPS) * 100);
+      document.getElementById('doneCount').textContent = count;
+      document.getElementById('stDone').textContent = count;
+      const fill = document.getElementById('progressFill');
+      fill.style.width = percent + '%';
+      fill.textContent = percent + '%';
+    }
+
+    /* ================= СОХРАНЕНИЕ ================= */
+    ['klass','date','pc','grade','teacherName'].forEach(function(id){
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', autoSave);
+    });
+    function autoSave(){
+      if (loading) return;
+      if (document.body.classList.contains('locked')) return;
+      saveProgress(true);
+    }
+    function saveProgress(silent){
+      const studentCount = parseInt(document.getElementById('studentCount').value) || 1;
+      const fioArray = [];
+      for (let i=1;i<=studentCount;i++){
+        const el = document.getElementById('fio_' + i);
+        fioArray.push(el ? el.value : '');
+      }
+      const answers = {};
+      document.querySelectorAll('[data-answer]').forEach(function(inp){ answers[inp.dataset.answer] = inp.value; });
+      const state = {
+        studentCount: studentCount,
+        fioArray: fioArray,
+        klass: document.getElementById('klass').value,
+        date: document.getElementById('date').value,
+        pc: document.getElementById('pc').value,
+        answers: answers,
+        variant: assignedVariant,
+        marginsVariant: assignedMargins,
+        grade: document.getElementById('grade').value,
+        teacherName: document.getElementById('teacherName').value,
+        teacherApprovals: {},
+        locked: document.body.classList.contains('locked'),
+        savedAt: new Date().toLocaleString('ru-RU')
+      };
+      document.querySelectorAll('.teacher-approve input[type="checkbox"]').forEach(function(cb){
+        state.teacherApprovals[cb.dataset.approve] = cb.checked;
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+      const short = new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('saveChipText').textContent = 'сохранено ' + short;
+      document.getElementById('stSaved').textContent = 'сохранено ' + short;
+      if (!silent) alert('✅ Прогресс сохранён (' + state.savedAt + ')');
+    }
+    function loadProgress(){
+      loading = true;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw){ renderStudentFields(); loading = false; return; }
+      try {
+        const s = JSON.parse(raw);
+        document.getElementById('studentCount').value = s.studentCount || 1;
+        renderStudentFields();
+        if (s.fioArray){
+          s.fioArray.forEach(function(v,i){
+            const el = document.getElementById('fio_' + (i+1));
+            if (el) el.value = v || '';
+          });
+        }
+        document.getElementById('klass').value = s.klass || '';
+        document.getElementById('date').value = s.date || '29.11.2026';
+        document.getElementById('pc').value = s.pc || '';
+        assignedVariant = Math.min(10, Math.max(1, parseInt(s.variant) || 1));
+        assignedMargins = Math.min(10, Math.max(1, parseInt(s.marginsVariant) || 1));
+        renderVariant();
+        renderMargins();
+        if (s.answers){
+          document.querySelectorAll('[data-answer]').forEach(function(inp){
+            if (s.answers[inp.dataset.answer] !== undefined) inp.value = s.answers[inp.dataset.answer];
+          });
+        }
+        document.getElementById('grade').value = s.grade || '';
+        document.getElementById('teacherName').value = s.teacherName || '';
+        document.querySelectorAll('.teacher-approve input[type="checkbox"]').forEach(function(cb){
+          if (s.teacherApprovals && s.teacherApprovals[cb.dataset.approve] !== undefined){
+            cb.checked = s.teacherApprovals[cb.dataset.approve];
+          }
+        });
+        if (s.locked) document.body.classList.add('locked');
+        if (s.savedAt){
+          document.getElementById('saveChipText').textContent = 'сохранено';
+          document.getElementById('stSaved').textContent = 'сохранено ' + s.savedAt;
+        }
+        updateKeyChecks();
+        updateTaskVisibility();
+      } catch(e){
+        console.error(e);
+        renderStudentFields();
+      }
+      loading = false;
+    }
+
+    /* ================= БЛОКИРОВКА ================= */
+    function lockWork(){
+      if (!document.getElementById('grade').value){
+        if (!confirm('Оценка не выставлена. Всё равно заблокировать?')) return;
+      }
+      if (!confirm('⚠️ Закрепить работу? После этого ученик не сможет ничего изменить. Разблокировать сможет только учитель.')) return;
+      document.body.classList.add('locked');
+      saveProgress(true);
+      alert('🔒 Работа закреплена. Ученик больше не может её редактировать.');
+    }
+    function unlockWork(){
+      const pwd = prompt('Введите пароль учителя для разблокировки:');
+      if (pwd === TEACHER_PASSWORD){
+        document.body.classList.remove('locked');
+        saveProgress(true);
+        alert('🔓 Работа разблокирована.');
+      } else if (pwd !== null){
+        alert('❌ Неверный пароль.');
+      }
+    }
+
+    /* ================= МЕНЮ ================= */
+    function toggleMenu(name){
+      document.querySelectorAll('.menu').forEach(function(m){
+        const open = (m.dataset.menu === name) && !m.classList.contains('open');
+        m.classList.toggle('open', open);
+      });
+    }
+    function closeMenus(){ document.querySelectorAll('.menu').forEach(function(m){ m.classList.remove('open'); }); }
+    function menuAct(a){
+      closeMenus();
+      if (a === 'save') saveProgress(false);
+      else if (a === 'print') window.print();
+      else if (a === 'student') setMode('student');
+      else if (a === 'teacher'){ if (!document.body.classList.contains('teacher-mode')) requestTeacherMode(); }
+      else if (a === 'about') alert('Практическая работа по текстовому редактору LibreOffice в ОС Linux (7 класс).\n\nУченик выполняет задания по порядку. Отмечает выполнение ТОЛЬКО учитель: после его отметки задание зачёркивается и открывается следующее.\n\nВ полосе «НЕ ЗАБЫВАЕМ СОХРАНЯТЬ» ученик сам вписывает сочетание клавиш.\n\nСохранение работ: Рабочий стол → папка класса → папка с фамилией. Имя файла: ФАМИЛИЯ ИМЯ КЛАСС ДАТА - НАЗВАНИЕ.');
+      else if (a === 'keys') alert('Сочетания клавиш этого листа:\n\nCtrl+P — печать\nEsc — закрыть меню');
+    }
+    document.addEventListener('click', function(e){ if (!e.target.closest('.menu')) closeMenus(); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape'){ closeMenus(); closePasswordModal(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); saveProgress(false); }
+    });
+
+    /* ================= ТОСТЫ ================= */
+    function toast(msg, type){
+      const t = document.createElement('div');
+      t.className = 'toast' + (type ? ' ' + type : '');
+      t.textContent = msg;
+      document.getElementById('toasts').appendChild(t);
+      setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ t.remove(); }, 350); }, 2800);
+    }
+
+    /* ================= СТАРТ ================= */
+    buildTasks();
+    loadProgress();
+    updateTaskVisibility();
+</script>
+
+</body>
+</html>
