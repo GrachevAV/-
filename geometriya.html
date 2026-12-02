@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Геометрия · уроки</title>
+<style>
+  :root{
+    --paper:#faf8f2; --card:#ffffff; --ink:#1a2430;
+    --accent:#0b5c8f; --accent2:#0b1622;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:Georgia,'Times New Roman',serif;
+    background:var(--paper); color:var(--ink);
+    min-height:100vh; display:flex; justify-content:center;
+    padding:40px 16px;
+  }
+  .wrap{max-width:640px; width:100%;}
+  header{
+    background:var(--accent2); color:#fff;
+    border-radius:14px; padding:28px 28px 22px; margin-bottom:24px;
+  }
+  header h1{font-size:26px; font-weight:normal; letter-spacing:.5px;}
+  header p{opacity:.75; margin-top:6px; font-size:15px;}
+  .back{
+    display:inline-block; margin-top:10px; font-size:14px;
+    color:#fff; opacity:.75; text-decoration:none;
+  }
+  .back:hover{opacity:1;}
+  h2{
+    font-size:15px; letter-spacing:1.2px; text-transform:uppercase;
+    color:var(--accent); margin:26px 0 10px;
+    border-bottom:1px solid #e2ded0; padding-bottom:6px;
+  }
+  .lesson{
+    display:flex; align-items:center; gap:16px;
+    background:var(--card); border:1px solid #e2ded0;
+    border-radius:12px; padding:18px 20px; margin-bottom:12px;
+    text-decoration:none; color:var(--ink);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .lesson:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 14px rgba(26,36,48,.12);
+    border-color:var(--accent);
+  }
+  .num{
+    flex-shrink:0; width:46px; height:46px; border-radius:10px;
+    background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+  }
+  .lesson .t{font-size:18px;}
+  .lesson .s{font-size:13px; opacity:.6; margin-top:3px;}
+  footer{margin-top:28px; text-align:center; font-size:13px; opacity:.55;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Геометрия</h1>
+    <p>Журналы уроков · выберите класс</p>
+    <a class="back" href="index.html">← Назад ко всем предметам</a>
+  </header>
+
+  <h2>7 класс</h2>
+  <a class="lesson" href="uroki/urok1-geometriya.html">
+    <div class="num">1</div>
+    <div>
+      <div class="t">Простейшие геометрические объекты</div>
+      <div class="s">Теория: стр. 5–8 · Задания №1–10</div>
+    </div>
+  </a>
+  <!-- НОВЫЕ УРОКИ 7 КЛАССА СЮДА -->
+
+  <h2>8 класс</h2>
+  <!-- НОВЫЕ УРОКИ 8 КЛАССА СЮДА: скопировать блок lesson и поменять ссылку -->
+
+  <footer>Учебник: Атанасян Л.С. и др.</footer>
+</div>
+</body>
+</html>
